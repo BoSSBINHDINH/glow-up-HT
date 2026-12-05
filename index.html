@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThienGlowup (HT Glowup) — Phân Tích Sinh Trắc Học Khuôn Mặt AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- Con trỏ hào quang mượt mà -->
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Nền vũ trụ động -->
+  <div class="stars"></div>
+  <div class="nebula"></div>
+  <div class="orbit orbit-a"></div>
+  <div class="orbit orbit-b"></div>
+
+  <!-- NAVBAR -->
+  <header class="nav">
+    <a href="#" class="brand">
+      <img src="assets/logo.svg" alt="ThienGlowup Logo" class="brand-logo" />
+      <div class="brand-text">
+        <span class="brand-name">THIEN<em>GLOWUP</em></span>
+        <span class="brand-sub">HT GLOWUP · AI BIOMETRICS</span>
+      </div>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#scanner">Phân tích</a>
+      <a href="#roadmap">Lộ trình</a>
+      <a href="#showcase">Mẫu chuẩn</a>
+      <a href="#pricing">Bảng giá</a>
+      <a href="#footer">Hỗ trợ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="btn btn-sm btn-zalo-copy" id="navCopyZalo" title="Bấm để sao chép số Zalo">
+        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+        IB ZALO: 0833370470
+      </button>
+      <a href="#scanner" class="btn btn-sm btn-gold">Quét ngay</a>
+    </div>
+
+    <button type="button" class="nav-burger" id="navBurger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner reveal">
+      <div class="hero-ring">
+        <div class="ring-glow"></div>
+        <img src="assets/logo.svg" alt="ThienGlowup" class="hero-logo" />
+      </div>
+      <p class="eyebrow">COSMIC FACIAL HARMONY · 468 LANDMARKS</p>
+      <h1>Đo Lường Tỷ Lệ Vàng &amp; <span class="grad">Khai Phá Tiềm Năng Nhan Sắc</span></h1>
+      <p class="hero-sub">
+        Hệ thống sinh trắc học nhận diện 468 điểm mốc khuôn mặt và 15 trục giải phẫu cốt lõi.
+        Chấm điểm khách quan 4 nhóm chỉ số và thiết lập lộ trình nâng tầm diện mạo cá nhân hoá.
+      </p>
+      <div class="hero-cta">
+        <button type="button" class="btn btn-gold" id="heroCamera">Quét Camera trực tiếp</button>
+        <button type="button" class="btn btn-ghost" id="heroUpload">Tải ảnh từ thư viện</button>
+      </div>
+      <div class="hero-stats">
+        <div><strong>468</strong><span>Điểm lưới AI</span></div>
+        <div><strong>15</strong><span>Mốc giải phẫu</span></div>
+        <div><strong>4 Nhóm</strong><span>Chỉ số cốt lõi</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCANNER -->
+  <section class="section" id="scanner">
+    <div class="section-head reveal">
+      <p class="eyebrow">BIOMETRIC FACE SCANNER</p>
+      <h2>Phân Tích &amp; Chấm Điểm <span class="grad">Khuôn Mặt</span></h2>
+      <p class="section-sub">
+        Dùng Camera trực tiếp (tự động bám theo chuyển động) hoặc tải ảnh chân dung rõ nét.
+        Bạn có thể kéo thả 15 chấm giải phẫu trong vùng khuôn mặt để tinh chỉnh chính xác.
+      </p>
+    </div>
+
+    <div class="scan-grid">
+      <!-- LEFT: STAGE -->
+      <div class="stage card reveal">
+        <div class="stage-top">
+          <div class="stage-tabs">
+            <button type="button" class="tab active" data-mode="camera">Camera trực tiếp</button>
+            <button type="button" class="tab" data-mode="upload">Ảnh thư viện</button>
+          </div>
+          <select id="cameraSelect" class="cam-select" hidden aria-label="Chọn camera"></select>
+        </div>
+
+        <div class="stage-frame" id="stageFrame">
+          <video id="cam" autoplay playsinline muted hidden></video>
+          <img id="photo" alt="Ảnh phân tích" hidden />
+          <canvas id="overlay"></canvas>
+
+          <div class="stage-hint" id="stageHint">
+            <div class="hint-icon">✦</div>
+            <p>Đang khởi động khung quét...</p>
+            <span>Đưa khuôn mặt vào chính giữa khung hình và đủ ánh sáng</span>
+          </div>
+
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+          <div class="scan-laser"></div>
+        </div>
+
+        <div class="stage-tools">
+          <button type="button" class="btn btn-gold" id="btnScan">Quét &amp; Chấm điểm</button>
+          <button type="button" class="btn btn-line" id="btnCamera">Bật camera</button>
+          <button type="button" class="btn btn-line" id="btnSwitchCam" hidden>Đổi cam</button>
+          <label class="btn btn-line file-btn">
+            Chọn ảnh từ thư viện
+            <input type="file" id="fileInput" accept="image/*" hidden />
+          </label>
+          <button type="button" class="btn btn-line" id="btnDots">Ẩn chấm</button>
+          <button type="button" class="btn btn-line" id="btnResetPts">Reset mốc</button>
+        </div>
+        <p class="stage-note">
+          * Mẹo: Ở chế độ Camera, chấm tự bám theo mặt bạn. Ở ảnh thư viện, kéo thả các chấm trong khung mặt để tinh chỉnh.
+        </p>
+      </div>
+
+      <!-- RIGHT: SCORECARD -->
+      <aside class="scorecard card reveal">
+        <div class="sc-head">
+          <div class="sc-avatar">
+            <img id="scAvatar" src="assets/logo.svg" alt="Avatar" />
+          </div>
+          <div class="sc-title">
+            <p class="eyebrow" style="margin-bottom:0.2rem">HỒ SƠ PHÂN TÍCH</p>
+            <h3>THIENGLOWUP REPORT</h3>
+          </div>
+        </div>
+
+        <div class="sc-main">
+          <div>
+            <span class="sc-label">ĐIỂM HIỆN TẠI</span>
+            <strong class="sc-num" id="numOverall">--</strong>
+            <div class="bar bar-gold"><i id="barOverall"></i></div>
+          </div>
+          <div>
+            <span class="sc-label">TIỀM NĂNG TỐI ƯU</span>
+            <strong class="sc-num sc-num-cyan" id="numPotential">--</strong>
+            <div class="bar bar-cyan"><i id="barPotential"></i></div>
+          </div>
+        </div>
+
+        <ul class="sc-rows" id="scRows">
+          <li class="sc-row"><span class="ico">◈</span><span class="lbl">Mũi / Môi E-Line</span><span class="track"><i class="fill"></i></span><span class="val">--</span></li>
+          <li class="sc-row"><span class="ico">⌣</span><span class="lbl">Cằm / Góc hàm</span><span class="track"><i class="fill"></i></span><span class="val">--</span></li>
+          <li class="sc-row"><span class="ico">◉</span><span class="lbl">Mắt &amp; Chân mày</span><span class="track"><i class="fill"></i></span><span class="val">--</span></li>
+          <li class="sc-row"><span class="ico">☰</span><span class="lbl">3 Tầng mặt &amp; Cân đối</span><span class="track"><i class="fill"></i></span><span class="val">--</span></li>
+        </ul>
+
+        <div class="sc-chips">
+          <div class="chip">
+            <span class="chip-k">XẾP HẠNG TIER</span>
+            <strong id="chipTier">--</strong>
+          </div>
+          <div class="chip">
+            <span class="chip-k">CẤU TRÚC MẶT</span>
+            <strong id="chipType">--</strong>
+          </div>
+        </div>
+
+        <div class="sc-actions">
+          <button type="button" class="btn btn-gold btn-wide" id="btnShare">Tải ảnh thống kê &amp; Chia sẻ</button>
+          <button type="button" class="btn btn-zalo-copy btn-wide" id="scCopyZalo">
+            <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            Copy nhanh IB ZALO SUPPORT : 0833370470
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ADVICE -->
+    <div class="advice" id="advice" hidden>
+      <div class="section-head section-head-left">
+        <p class="eyebrow">PERSONALIZED DIAGNOSIS</p>
+        <h3>Khuyến Nghị Cải Thiện <span class="grad">Theo Từng Nhóm Chỉ Số</span></h3>
+      </div>
+      <div class="advice-grid" id="adviceGrid"></div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="section" id="roadmap">
+    <div class="section-head reveal">
+      <p class="eyebrow">TRANSFORMATION PROTOCOL</p>
+      <h2>Lộ Trình <span class="grad">Nâng Cấp Diện Mạo</span></h2>
+      <p class="section-sub">Kế hoạch hành động khoa học theo từng giai đoạn để chạm ngưỡng tiềm năng tối đa.</p>
+    </div>
+
+    <div class="rm-tabs reveal">
+      <button type="button" class="tab active" data-rm="30">Giai đoạn 30 Ngày</button>
+      <button type="button" class="tab" data-rm="60">Giai đoạn 60 Ngày</button>
+      <button type="button" class="tab" data-rm="90">Giai đoạn 90 Ngày</button>
+    </div>
+
+    <div class="rm-panel active" id="rm-30">
+      <div class="plan-grid">
+        <article class="plan card">
+          <header>01 · NỀN TẢNG &amp; GIẢM TÍCH NƯỚC</header>
+          <ul>
+            <li>Thiết lập thói quen thở mũi 100% và đặt lưỡi Mewing đúng vị trí vòm miệng.</li>
+            <li>Cắt giảm đường tinh luyện, muối mặn buổi tối; uống đủ 2.5–3L nước/ngày.</li>
+            <li>Skincare tối giản 3 bước: Sữa rửa mặt dịu nhẹ – Dưỡng ẩm – Chống nắng SPF 50.</li>
+          </ul>
+          <footer>Mục tiêu: Giảm sưng mặt, da sáng đều màu</footer>
+        </article>
+        <article class="plan card">
+          <header>02 · TRỤC CỔ &amp; GÓC HÀM</header>
+          <ul>
+            <li>Tập Chin Tuck 3 hiệp × 15 lần mỗi ngày để khắc phục cổ rùa, xoá nọng cằm.</li>
+            <li>Nhai đều thức ăn hai bên hàm, bỏ thói quen chống cằm hoặc nằm nghiêng 1 bên.</li>
+            <li>Massage dẫn lưu bạch huyết dọc xương hàm 3 phút mỗi sáng.</li>
+          </ul>
+          <footer>Mục tiêu: Lộ rõ đường viền hàm dưới</footer>
+        </article>
+      </div>
+    </div>
+
+    <div class="rm-panel" id="rm-60">
+      <div class="plan-grid">
+        <article class="plan card">
+          <header>03 · SIẾT MỠ &amp; TỶ LỆ CƠ THỂ</header>
+          <ul>
+            <li>Duy trì thâm hụt 300–400 kcal/ngày đưa tỷ lệ mỡ cơ thể về ngưỡng 12–15%.</li>
+            <li>Tập trung nhóm cơ vai, lưng xô để mở rộng khung thân trên, tạo hiệu ứng mặt V-Line.</li>
+            <li>Ngủ sâu 7.5–8 tiếng trước 23:00 để phục hồi vùng mắt và hormone tăng trưởng.</li>
+          </ul>
+          <footer>Mục tiêu: Gương mặt góc cạnh, thần thái sắc sảo</footer>
+        </article>
+        <article class="plan card">
+          <header>04 · TỈA CHÂN MÀY &amp; KIỂU TÓC</header>
+          <ul>
+            <li>Định hình chân mày gọn gàng, giữ độ dày tự nhiên để tạo khung mắt sâu.</li>
+            <li>Chọn kiểu tóc cân bằng 3 tầng mặt (tạo phồng đỉnh đầu hoặc mái rủ tuỳ trán).</li>
+            <li>Chăm sóc môi và răng trắng sáng để tối ưu điểm E-Line khi cười.</li>
+          </ul>
+          <footer>Mục tiêu: Tăng +5 đến +8 điểm tổng thể</footer>
+        </article>
+      </div>
+    </div>
+
+    <div class="rm-panel" id="rm-90">
+      <div class="plan-grid">
+        <article class="plan card">
+          <header>05 · TỐI ƯU HOÁ &amp; PHONG CÁCH</header>
+          <ul>
+            <li>Định hình phong cách thời trang tối giản, tôn dáng và phù hợp tông da.</li>
+            <li>Luyện tập ánh nhìn tự tin, giữ tư thế lưng thẳng và biểu cảm điềm tĩnh.</li>
+            <li>Quét lại chỉ số định kỳ mỗi 2 tuần để tinh chỉnh giáo án cá nhân.</li>
+          </ul>
+          <footer>Mục tiêu: Chạm mốc Potential Score tối ưu</footer>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWCASE -->
+  <section class="section" id="showcase">
+    <div class="section-head reveal">
+      <p class="eyebrow">GOLDEN RATIO BENCHMARK</p>
+      <h2>Tiêu Chuẩn <span class="grad">Tỷ Lệ Vàng</span></h2>
+    </div>
+    <div class="showcase-strip reveal">
+      <figure class="g-card g-logo">
+        <img src="assets/logo.svg" alt="HT Glowup Emblem" />
+        <figcaption><strong>HT GLOWUP AI</strong><span>Hệ quy chiếu 468 điểm chuẩn xác</span></figcaption>
+      </figure>
+      <figure class="g-card">
+        <img src="assets/showcase-1.svg" alt="Tier S+" />
+        <figcaption><strong>CẤU TRÚC TIER S+</strong><span>3 tầng mặt cân đối 1:1:1</span></figcaption>
+      </figure>
+      <figure class="g-card">
+        <img src="assets/showcase-2.svg" alt="V-Line" />
+        <figcaption><strong>GÓC HÀM SẮC NÉT</strong><span>Đường viền Jawline rõ nét</span></figcaption>
+      </figure>
+      <figure class="g-card">
+        <img src="assets/showcase-3.svg" alt="Hunter Eyes" />
+        <figcaption><strong>TRỤC MẮT CÂN ĐỐI</strong><span>Khoảng cách mắt &amp; chân mày hài hoà</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section" id="pricing">
+    <div class="section-head reveal">
+      <p class="eyebrow">COACHING &amp; MENTORSHIP</p>
+      <h2>Gói Đồng Hành <span class="grad">1:1 Chuyên Sâu</span></h2>
+    </div>
+    <div class="price-grid reveal">
+      <article class="price card">
+        <p class="eyebrow">BẢN MIỄN PHÍ</p>
+        <h3>0đ <span>/ trọn đời</span></h3>
+        <ul>
+          <li>Quét khuôn mặt AI 468 điểm không giới hạn</li>
+          <li>Chấm điểm 4 nhóm chỉ số &amp; xếp hạng Tier</li>
+          <li>Tinh chỉnh 15 điểm giải phẫu trực quan</li>
+          <li>Xuất ảnh thống kê chất lượng cao</li>
+        </ul>
+        <a href="#scanner" class="btn btn-line">Sử dụng ngay</a>
+      </article>
+
+      <article class="price card price-best">
+        <span class="ribbon">PHỔ BIẾN</span>
+        <p class="eyebrow">THIENGLOWUP VIP 1:1</p>
+        <h3>Liên hệ <span>/ lộ trình 90 ngày</span></h3>
+        <ul>
+          <li>Phân tích chuyên sâu từng góc mặt (Chính diện &amp; Nghiêng)</li>
+          <li>Thiết kế thực đơn, bài tập Mewing &amp; Gym cá nhân hoá</li>
+          <li>Tư vấn kiểu tóc, chân mày &amp; skincare theo cấu trúc mặt</li>
+          <li>Hỗ trợ trực tiếp 1:1 qua Zalo suốt quá trình</li>
+        </ul>
+        <button type="button" class="btn btn-gold copy-zalo-trigger">Copy Zalo Tư Vấn: 0833370470</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer" id="footer">
+    <div class="foot-brand">
+      <img src="assets/logo.svg" alt="ThienGlowup" />
+      <div style="text-align:left">
+        <strong>THIENGLOWUP · HT GLOWUP</strong>
+        <span>Cosmic Facial Biometrics &amp; Aesthetics</span>
+      </div>
+    </div>
+    <p class="foot-note">
+      Công cụ phân tích tỷ lệ khuôn mặt dựa trên hình học giải phẫu và thị giác máy tính. Kết quả mang tính tham khảo định hướng cải thiện ngoại hình.
+    </p>
+    <div class="foot-links">
+      <button type="button" class="btn btn-sm btn-zalo-copy" id="zaloCopyBtn">
+        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+        IB ZALO SUPPORT: 0833370470
+      </button>
+    </div>
+    <p class="copy">© 2026 THIENGLOWUP (HT GLOWUP). ALL RIGHTS RESERVED.</p>
+  </footer>
+
+  <script src="js/face-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
